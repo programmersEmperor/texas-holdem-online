@@ -26,6 +26,17 @@ exports.handleFreeChipsRequest = asyncHandler(async (req, res) => {
     chipsAmount: user.chipsAmount + INITIAL_CHIPS_AMOUNT,
   });
 
+  if (updatedUser) {
+    mockDataStore.ledger.add({
+      walletAddress: user.email,
+      type: 'free_chips',
+      amount: INITIAL_CHIPS_AMOUNT,
+      balance: updatedUser.chipsAmount,
+      stack: null,
+      tableId: null,
+    });
+  }
+
   if (!updatedUser) {
     throw new Error('Failed to update user chips');
   }

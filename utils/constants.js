@@ -21,6 +21,7 @@ const ERROR_MESSAGES = {
   VALIDATION_FAILED: 'Validation failed',
   INTERNAL_ERROR: 'Internal server error',
   INVALID_REQUEST: 'Invalid request',
+  LEDGER_NOT_FOUND: 'Ledger entry not found',
 };
 
 const SUCCESS_MESSAGES = {
@@ -28,6 +29,7 @@ const SUCCESS_MESSAGES = {
   REGISTRATION_SUCCESS: 'Registration successful',
   USER_RETRIEVED: 'User retrieved successfully',
   CHIPS_ADDED: 'Chips added successfully',
+  LEDGER_RETRIEVED: 'Ledger retrieved successfully',
 };
 
 const VALIDATION = {

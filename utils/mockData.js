@@ -7,6 +7,8 @@ const config = require('../config');
 
 let users = [];
 let nextUserId = 1;
+let ledgerEntries = [];
+let nextLedgerEntryId = 0;
 
 /**
  * Initialize mock data with demo users
@@ -33,6 +35,30 @@ const initializeMockData = () => {
     },
   ];
   nextUserId = 3;
+
+  ledgerEntries = [
+    {
+        id: '1',
+        walletAddress: 'player1@demo.com',
+        type: 'free_chips',
+        amount: 100000,
+        balance: 100000,
+        stack: null,
+        tableId: null,
+        createdAt: new Date(),
+    },
+    {
+      id: '2',
+      walletAddress: 'player2@demo.com',
+      type: 'free_chips',
+      amount: 100000,
+      balance: 100000,
+      stack: null,
+      tableId: null,
+      createdAt: new Date(''),
+  },
+  ];
+  nextLedgerEntryId = 3;
 };
 
 // Initialize on module load
@@ -143,6 +169,42 @@ const mockDataStore = {
      */
     reset: () => {
       initializeMockData();
+    },
+  },
+
+  ledger: {
+    /**
+     * Find all ledger entries for a user, newest first
+     * @param {string} walletAddress - Wallet address
+     * @returns {Array} Ledger entries sorted by createdAt descending
+     */
+    findByWalletAddress: (walletAddress) => {
+      if (!walletAddress) return [];
+      return ledgerEntries
+        .filter((entry) => entry.walletAddress === String(walletAddress))
+        .sort((a, b) => b.createdAt - a.createdAt);
+    },
+
+    /**
+     * Find a single ledger entry by ID
+     * @param {string} entryId - Ledger entry ID
+     * @returns {Object|null} Ledger entry or null
+     */
+    findById: (entryId) => {
+      if (!entryId) return null;
+      return ledgerEntries.find((entry) => entry.id === String(entryId)) || null;
+    },
+
+    /**
+     * Create a new ledger entry
+     * @param {Object} entryData - Ledger entry data object
+     * @returns {Object} Created ledger entry object
+     */
+    add: (entryData) => {
+      if (!entryData) return null;
+      const newEntry = { ...entryData, id: String(nextLedgerEntryId++), createdAt: new Date() };
+      ledgerEntries.push(newEntry);
+      return newEntry;
     },
   },
 };
