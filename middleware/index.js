@@ -47,7 +47,7 @@ const configureMiddleware = (app) => {
     standardHeaders: true,
     legacyHeaders: false,
   });
-  app.use('/api/', limiter);
+  app.use('/apis/', limiter);
 
   // Custom logging middleware
   app.use(logger);

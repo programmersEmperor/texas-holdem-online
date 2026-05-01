@@ -4,9 +4,10 @@
  */
 const configureRoutes = (app) => {
   // API routes
-  app.use('/api/auth', require('./api/auth'));
-  app.use('/api/users', require('./api/users'));
-  app.use('/api/chips', require('./api/chips'));
+  app.use('/apis/auth', require('./apis/auth'));
+  app.use('/apis/users', require('./apis/users'));
+  app.use('/apis/chips', require('./apis/chips'));
+  app.use('/apis/ledger', require('./apis/ledger'));
 
   // Health check endpoint
   app.get('/health', (req, res) => {

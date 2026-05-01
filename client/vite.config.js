@@ -25,7 +25,7 @@ export default defineConfig({
     port: 3000,
     open: true,
     proxy: {
-      '/api': 'http://localhost:7777',
+      '/apis': 'http://localhost:7777',
       '/socket.io': {
         target: 'http://localhost:7777',
         ws: true,

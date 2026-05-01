@@ -1,2 +1,2 @@
-/api/* https://gglab-poker.netlify.app/api/:splat 200
+/apis/* https://gglab-poker.netlify.app/apis/:splat 200
 /*    /index.html   200

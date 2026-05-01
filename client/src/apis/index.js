@@ -69,10 +69,35 @@ export const useApi = () => {
     }
   }
 
+  const getLedger = async (type, page, limit = 10) => {
+    try {
+      const params = new URLSearchParams({ page, limit });
+      if (type) params.set('type', type);
+
+      const token = localStorage.getItem('token');
+      const { data } = await axios.get(`${baseUrl}/apis/ledger?${params.toString()}`, {
+        headers: {
+          "Access-Control-Allow-Origin": "*",
+          "x-auth-token": token
+        }
+      });
+      if (data.results) {
+        return data
+      } else {
+        toast.error('Failed to load ledger.')
+        return null;
+      }
+    } catch (err) {
+      toast.error(err.message)
+      console.log(err)
+    }
+  }
+
 
   return {
     getUserProfile,
     getPokerTables,
     getGameById,
-  }
-}
+    getLedger,
+  };
+};
