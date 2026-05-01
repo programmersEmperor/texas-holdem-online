@@ -1,4 +1,5 @@
 const { CS_FOLD, CS_CHECK, CS_RAISE, WINNER, CS_CALL } = require('./actions');
+const mockDataStore = require('../utils/mockData');
 
 /**
  * Seat Class
@@ -12,11 +13,12 @@ class Seat {
    * @param {number} buyin - Initial buy-in amount
    * @param {number} stack - Starting chip stack
    */
-  constructor(id, player, buyin, stack) {
+  constructor(id, player, buyin, stack, table) {
     this.id = id;
     this.player = player;
     this.buyin = buyin;
     this.stack = stack;
+    this.table = table;
     this.hand = [];
     this.bet = 0;
     this.turn = false;
@@ -60,6 +62,16 @@ class Seat {
     this.stack -= reRaiseAmount;
     this.turn = false;
     this.lastAction = CS_RAISE;
+
+    mockDataStore.ledger.add({
+      walletAddress: this.player.id,
+      type: 'raise',
+      amount: reRaiseAmount,
+      balance: this.player.bankroll,
+      stack: this.stack,
+      tableId: this.table.id,
+    });
+
     return true;
   }
 
@@ -70,6 +82,15 @@ class Seat {
   placeBlind(amount) {
     this.bet = amount;
     this.stack -= amount;
+
+    mockDataStore.ledger.add({
+      walletAddress: this.player.id,
+      type: 'blind',
+      amount: amount,
+      balance: this.player.bankroll,
+      stack: this.stack,
+      tableId: this.table.id,
+    });
   }
 
   /**
@@ -86,6 +107,15 @@ class Seat {
     this.stack -= amountCalled;
     this.turn = false;
     this.lastAction = CS_CALL;
+
+    mockDataStore.ledger.add({
+      walletAddress: this.player.id,
+      type: 'call',
+      amount: amountCalled,
+      balance: this.player.bankroll,
+      stack: this.stack,
+      tableId: this.table.id,
+    });
   }
 
   /**
@@ -97,6 +127,21 @@ class Seat {
     this.stack += amount;
     this.turn = false;
     this.lastAction = WINNER;
+
+    mockDataStore.ledger.add({
+      walletAddress: this.player.id,
+      type: 'win',
+      amount: amount,
+      balance: this.player.bankroll,
+      stack: this.stack,
+      tableId: this.table.id,
+    });
+    
+  }
+
+  toJSON() {
+    const { table, ...rest } = this;
+    return rest;
   }
 }
 

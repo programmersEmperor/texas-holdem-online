@@ -39,6 +39,15 @@ exports.register = asyncHandler(async (req, res) => {
     chipsAmount: config.INITIAL_CHIPS_AMOUNT,
   });
 
+  mockDataStore.ledger.add({
+    walletAddress: newUser.email,
+    type: 'free_chips',
+    amount: config.INITIAL_CHIPS_AMOUNT,
+    balance: newUser.chipsAmount,
+    stack: null,
+    tableId: null,
+  });
+
   const payload = {
     user: {
       id: newUser.id,

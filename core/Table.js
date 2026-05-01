@@ -1,3 +1,4 @@
+const lodash = require('lodash');
 const Hand = require('pokersolver').Hand;
 const Seat = require('./Seat');
 const Deck = require('./Deck');
@@ -58,7 +59,7 @@ class Table {
     if (this.seats[seatId]) {
       return;
     }
-    this.seats[seatId] = new Seat(seatId, player, amount, amount);
+    this.seats[seatId] = new Seat(seatId, player, amount, amount, this);
 
     const firstPlayer =
       Object.values(this.seats).filter((seat) => seat != null).length === 1;

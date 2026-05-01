@@ -17,9 +17,9 @@ const StyledLoadingScreen = styled.div`
 
 `;
 
-const LoadingScreen = () => (
-  <StyledLoadingScreen>
-    <Loader />
+const LoadingScreen = (props) => (
+  <StyledLoadingScreen {...props}>
+    <Loader overlay />
   </StyledLoadingScreen>
 );
 

@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const Table = require('../core/Table');
 const Player = require('../core/Player');
 const logger = require('../utils/logger');
+const mockDataStore = require('../utils/mockData');
 const {
   CS_FETCH_LOBBY_INFO,
   SC_RECEIVE_LOBBY_INFO,
@@ -226,6 +227,14 @@ const init = (socket, io) => {
 
       if (seat && player) {
         updatePlayerBankroll(player, seat.stack);
+        mockDataStore.ledger.add({
+          walletAddress: player.id,
+          type: 'cash_out',
+          amount: seat.stack,
+          balance: player.bankroll,
+          stack: 0,
+          tableId: tableId,
+        });
       }
 
       // Remove player from table
@@ -318,6 +327,7 @@ const init = (socket, io) => {
       }
 
       const result = table.handleRaise(socket.id, Number(amount));
+      
       if (result) {
         broadcastToTable(table, result.message);
         changeTurnAndBroadcast(table, result.seatId);
@@ -332,22 +342,6 @@ const init = (socket, io) => {
     broadcastToTable(table, message, from);
   });
 
-  // socket.on(CS_SIT_DOWN, ({ tableId, seatId, amount }) => {
-  //   const table = tables[tableId];
-  //   const player = players[socket.id];
-
-  //   if (player) {
-  //     table.sitPlayer(player, seatId, amount);
-  //     let message = `${player.name} sat down in Seat ${seatId}`;
-
-  //     updatePlayerBankroll(player, -amount);
-
-  //     broadcastToTable(table, message);
-  //     if (table.activePlayers().length === 2) {
-  //       initNewHand(table);
-  //     }
-  //   }
-  // });
   /**
    * Handle player sitting down at a seat
    * @param {number} tableId - Table ID
@@ -369,10 +363,20 @@ const init = (socket, io) => {
         return;
       }
 
+
       table.sitPlayer(player, seatId, amount);
       const message = `${player.name} sat down in Seat ${seatId}`;
 
       updatePlayerBankroll(player, -amount);
+
+      mockDataStore.ledger.add({
+        walletAddress: player.id,
+        type: 'buy_in',
+        amount: amount,
+        balance: player.bankroll,
+        stack: amount,
+        tableId: tableId,
+      });
 
       broadcastToTable(table, message);
 
@@ -384,6 +388,8 @@ const init = (socket, io) => {
       logger.error('Error in sitDown:', error);
     }
   };
+
+  socket.on(CS_SIT_DOWN, ({ tableId, seatId, amount }) => sitDown(tableId, seatId, amount));
 
   socket.on(CS_REBUY, ({ tableId, seatId, amount }) => {
     try {
@@ -402,6 +408,15 @@ const init = (socket, io) => {
 
       table.rebuyPlayer(seatId, amount);
       updatePlayerBankroll(player, -amount);
+
+      mockDataStore.ledger.add({
+        walletAddress: player.id,
+        type: 'buy_in',
+        amount: amount,
+        balance: player.bankroll,
+        stack: table.seats[seatId].stack,
+        tableId: tableId,
+      });
 
       broadcastToTable(table);
     } catch (error) {
@@ -426,6 +441,16 @@ const init = (socket, io) => {
       let message = '';
       if (seat && player) {
         updatePlayerBankroll(player, seat.stack);
+
+        mockDataStore.ledger.add({
+          walletAddress: player.id,
+          type: 'cash_out',
+          amount: seat.stack,
+          balance: player.bankroll,
+          stack: 0,
+          tableId: tableId,
+        });
+
         message = `${player.name} left the table`;
       }
 
